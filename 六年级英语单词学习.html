@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>六年级英语单词学习</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',system-ui,sans-serif;background:#f0f4f8;min-height:100vh;color:#1a202c;}
+.app{max-width:900px;margin:0 auto;padding:12px 12px 60px;}
+.page-header{text-align:center;padding:20px 16px 16px;background:white;border-radius:16px;border:1px solid #e2e8f0;margin-bottom:14px;}
+.page-header .label{font-size:12px;color:#718096;margin-bottom:4px;letter-spacing:1px;}
+.page-header h1{font-size:22px;font-weight:700;color:#1a202c;margin-bottom:4px;}
+.page-header .sub{font-size:13px;color:#a0aec0;}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1.5px solid #e2e8f0;background:white;font-size:12px;font-weight:600;cursor:pointer;color:#718096;white-space:nowrap;}
+.tab.active{color:white;border-color:transparent;}
+.tab[data-cat="u1"].active{background:#0F6E56;}
+.tab[data-cat="u2"].active{background:#185FA5;}
+.tab[data-cat="u3"].active{background:#6B46C1;}
+.tab[data-cat="u4"].active{background:#C05621;}
+.tab[data-cat="u5"].active{background:#97266D;}
+.tab[data-cat="u6"].active{background:#276749;}
+.detail-panel{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:14px;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.08);position:sticky;top:0;z-index:100;}
+.detail-inner{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;}
+.detail-cat{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:8px;font-weight:600;}
+.detail-word{font-size:2rem;font-weight:700;font-family:'Consolas','Courier New',monospace;margin-bottom:2px;line-height:1.2;}
+.detail-phonetic{font-size:14px;color:#718096;margin-bottom:6px;font-style:italic;}
+.detail-meaning{font-size:15px;color:#1a202c;font-weight:700;margin-bottom:2px;}
+.detail-desc{font-size:12px;color:#a0aec0;margin-bottom:12px;}
+.btn-say{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:8px 16px;cursor:pointer;background:white;border:1px solid #cbd5e0;border-radius:10px;color:#1a202c;font-family:inherit;}
+.btn-slow{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:8px 16px;cursor:pointer;background:#fffbeb;border:1px solid #f6d860;border-radius:10px;color:#92400e;font-family:inherit;}
+.say-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.anim-box{background:#f7fafc;border-radius:12px;height:180px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;font-size:60px;}
+.section-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;}
+.section-header h2{font-size:15px;font-weight:700;}
+.s-badge{font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;}
+.s-count{font-size:12px;color:#a0aec0;margin-left:auto;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-bottom:20px;}
+.word-card{background:white;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 8px;cursor:pointer;text-align:center;user-select:none;transition:transform 0.15s;}
+.word-card:active{transform:scale(0.95);}
+.word-card.active{border-width:2px;}
+.card-icon{font-size:22px;margin-bottom:4px;display:block;line-height:1;}
+.card-word{font-size:12px;font-weight:700;font-family:'Consolas','Courier New',monospace;margin-bottom:2px;}
+.card-ph{font-size:10px;color:#a0aec0;margin-bottom:3px;}
+.card-mn{font-size:10px;color:#718096;}
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-input{width:100%;padding:11px 40px 11px 40px;border-radius:24px;border:1.5px solid #e2e8f0;background:white;font-size:14px;font-family:inherit;color:#1a202c;outline:none;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.search-input:focus{border-color:#90cdf4;box-shadow:0 0 0 3px rgba(144,205,244,0.25);}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;}
+.search-clear{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer;color:#a0aec0;display:none;padding:2px;}
+.search-results{display:none;}
+.search-empty{text-align:center;padding:40px 20px;color:#a0aec0;font-size:14px;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-30px);}};
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-15px);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+@keyframes wave{0%,100%{transform:rotate(0deg);}25%{transform:rotate(-20deg);}75%{transform:rotate(20deg);}}
+@keyframes fadeUp{0%,100%{opacity:0;transform:translateY(10px);}30%,70%{opacity:1;transform:translateY(0);}}
+@keyframes goRight{0%,100%{transform:translateX(-40px);}50%{transform:translateX(40px);}}
+@keyframes swing{0%,100%{transform:rotate(-15deg);}50%{transform:rotate(15deg);}}
+@media(max-width:600px){
+  .app{padding:10px 10px 60px;}
+  .page-header h1{font-size:18px;}
+  .detail-inner{grid-template-columns:1fr;}
+  .anim-box{height:130px;font-size:50px;}
+  .detail-word{font-size:1.7rem;}
+  .cards-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;}
+  .word-card{padding:10px 6px;}
+}
+@media(min-width:700px){
+  .detail-panel{position:sticky;top:12px;z-index:100;}
+  .app{padding:16px 16px 60px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="page-header">
+    <p class="label">六年级英语 · Unit 1–6</p>
+    <h1>📚 六年级英语单词学习</h1>
+    <p class="sub" id="total-sub">全册单词 · 点击卡片收听发音</p>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search-input" type="text" placeholder="搜索单词或中文释义…" oninput="doSearch(this.value)" autocomplete="off" spellcheck="false">
+    <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+  </div>
+  <div class="search-results" id="search-results">
+    <div class="cards-grid" id="search-grid"></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="panel" class="detail-panel">
+    <div class="detail-inner">
+      <div>
+        <span id="d-cat" class="detail-cat"></span>
+        <div id="d-word" class="detail-word"></div>
+        <div id="d-phonetic" class="detail-phonetic"></div>
+        <div id="d-meaning" class="detail-meaning"></div>
+        <div id="d-desc" class="detail-desc"></div>
+        <div class="say-row">
+          <button class="btn-say" onclick="sayCurrent()">🔊 再听一次</button>
+          <button class="btn-slow" onclick="saySlow()">🐢 慢读</button>
+        </div>
+      </div>
+      <div class="anim-box" id="anim-box"></div>
+    </div>
+  </div>
+  <div id="sections"></div>
+</div>
+<script>
+var catStyle={
+  u1:{P:'#0F6E56',L:'#9FE1CB',B:'#e6fffa',label:'Unit 1',badge:'问路与地点',em:'🗺️'},
+  u2:{P:'#185FA5',L:'#B5D4F4',B:'#ebf8ff',label:'Unit 2',badge:'交通出行',em:'🚌'},
+  u3:{P:'#6B46C1',L:'#D6BCFA',B:'#faf5ff',label:'Unit 3',badge:'计划与安排',em:'📅'},
+  u4:{P:'#C05621',L:'#FBD38D',B:'#fffaf0',label:'Unit 4',badge:'爱好与活动',em:'⚽'},
+  u5:{P:'#97266D',L:'#FBB6CE',B:'#fff5f7',label:'Unit 5',badge:'职业与未来',em:'👩‍💼'},
+  u6:{P:'#276749',L:'#9AE6B4',B:'#f0fff4',label:'Unit 6',badge:'情绪与健康',em:'❤️'},
+};
+var catOrder=['u1','u2','u3','u4','u5','u6'];
+
+var words=[
+  // Unit 1
+  {word:'science',ph:'/ˈsaɪəns/',mn:'科学',ds:'科学博物馆里学知识',cat:'u1',ic:'🔬'},
+  {word:'museum',ph:'/mjuːˈziːəm/',mn:'博物馆',ds:'参观博物馆，了解历史',cat:'u1',ic:'🏛️'},
+  {word:'post office',ph:'/ˈpəʊst ˌɒfɪs/',mn:'邮局',ds:'寄信寄包裹的地方',cat:'u1',ic:'📮'},
+  {word:'bookstore',ph:'/ˈbʊkstɔː(r)/',mn:'书店',ds:'买书的商店',cat:'u1',ic:'📚'},
+  {word:'cinema',ph:'/ˈsɪnəmə/',mn:'电影院',ds:'看电影的地方',cat:'u1',ic:'🎬'},
+  {word:'hospital',ph:'/ˈhɒspɪtl/',mn:'医院',ds:'生病了去医院看病',cat:'u1',ic:'🏥'},
+  {word:'crossing',ph:'/ˈkrɒsɪŋ/',mn:'十字路口',ds:'行人过马路的地方',cat:'u1',ic:'🚦'},
+  {word:'turn',ph:'/tɜːn/',mn:'转弯',ds:'turn left左转，turn right右转',cat:'u1',ic:'↩️'},
+  {word:'left',ph:'/left/',mn:'左；左边的',ds:'向左转弯',cat:'u1',ic:'⬅️'},
+  {word:'straight',ph:'/streɪt/',mn:'笔直地',ds:'go straight一直走',cat:'u1',ic:'⬆️'},
+  {word:'right',ph:'/raɪt/',mn:'右；正确的',ds:'向右转弯',cat:'u1',ic:'➡️'},
+  {word:'ask',ph:'/ɑːsk/',mn:'问',ds:'向陌生人问路',cat:'u1',ic:'❓'},
+  {word:'sir',ph:'/sɜː(r)/',mn:'先生',ds:'对男性的礼貌称呼',cat:'u1',ic:'🎩'},
+  {word:'interesting',ph:'/ˈɪntrəstɪŋ/',mn:'有趣的',ds:'这个地方真有意思！',cat:'u1',ic:'✨'},
+  {word:'Italian',ph:'/ɪˈtæliən/',mn:'意大利的',ds:'意大利风格的餐厅',cat:'u1',ic:'🇮🇹'},
+  {word:'restaurant',ph:'/ˈrestrɒnt/',mn:'餐馆',ds:'吃饭的好地方',cat:'u1',ic:'🍽️'},
+  {word:'pizza',ph:'/ˈpiːtsə/',mn:'比萨饼',ds:'意大利美食',cat:'u1',ic:'🍕'},
+  {word:'street',ph:'/striːt/',mn:'大街；街道',ds:'城市里的主干道',cat:'u1',ic:'🛣️'},
+  {word:'get',ph:'/ɡet/',mn:'到达',ds:'how to get to...怎样到达',cat:'u1',ic:'📍'},
+  {word:'feature',ph:'/ˈfiːtʃə(r)/',mn:'特点',ds:'北斗系统的特点',cat:'u1',ic:'⭐'},
+  {word:'follow',ph:'/ˈfɒləʊ/',mn:'跟着',ds:'跟着导航走',cat:'u1',ic:'👣'},
+  {word:'far',ph:'/fɑː(r)/',mn:'远的',ds:'Is it far? 远吗？',cat:'u1',ic:'🌅'},
+  {word:'tell',ph:'/tel/',mn:'告诉',ds:'告诉别人怎么走',cat:'u1',ic:'💬'},
+  {word:'gave',ph:'/ɡeɪv/',mn:'给；提供',ds:'give的过去式',cat:'u1',ic:'🎁'},
+  // Unit 2
+  {word:'on foot',ph:'/',mn:'步行',ds:'走路去上学',cat:'u2',ic:'🚶'},
+  {word:'by',ph:'/baɪ/',mn:'乘；通过',ds:'by bus乘公共汽车',cat:'u2',ic:'🎫'},
+  {word:'bus',ph:'/bʌs/',mn:'公共汽车',ds:'乘公共汽车出行',cat:'u2',ic:'🚌'},
+  {word:'plane',ph:'/pleɪn/',mn:'飞机',ds:'乘飞机去远方',cat:'u2',ic:'✈️'},
+  {word:'taxi',ph:'/ˈtæksi/',mn:'出租汽车',ds:'打车出行',cat:'u2',ic:'🚕'},
+  {word:'ship',ph:'/ʃɪp/',mn:'（大）船',ds:'乘船渡海',cat:'u2',ic:'🚢'},
+  {word:'subway',ph:'/ˈsʌbweɪ/',mn:'地铁',ds:'在地下行驶的列车',cat:'u2',ic:'🚇'},
+  {word:'train',ph:'/treɪn/',mn:'火车',ds:'乘火车旅行',cat:'u2',ic:'🚂'},
+  {word:'slow',ph:'/sləʊ/',mn:'慢的；放慢',ds:'slow down慢下来',cat:'u2',ic:'🐌'},
+  {word:'down',ph:'/daʊn/',mn:'减少；降低',ds:'slow down减速',cat:'u2',ic:'⬇️'},
+  {word:'slow down',ph:'/',mn:'慢下来',ds:'减速，注意安全',cat:'u2',ic:'⚠️'},
+  {word:'stop',ph:'/stɒp/',mn:'停下',ds:'遇红灯要停下',cat:'u2',ic:'🛑'},
+  {word:'Mrs',ph:'/ˈmɪsɪz/',mn:'夫人；女士',ds:'对已婚女性的称呼',cat:'u2',ic:'👩'},
+  {word:'early',ph:'/ˈɜːli/',mn:'早；早到的',ds:'早点出发不迟到',cat:'u2',ic:'⏰'},
+  {word:'helmet',ph:'/ˈhelmɪt/',mn:'头盔',ds:'骑车要戴头盔保安全',cat:'u2',ic:'⛑️'},
+  {word:'must',ph:'/mʌst/',mn:'必须',ds:'must wear a helmet 必须戴头盔',cat:'u2',ic:'❗'},
+  {word:'wear',ph:'/weə(r)/',mn:'戴；穿',ds:'wear a helmet戴头盔',cat:'u2',ic:'👒'},
+  {word:'attention',ph:'/əˈtenʃn/',mn:'注意',ds:'pay attention to注意',cat:'u2',ic:'👀'},
+  {word:'traffic',ph:'/ˈtræfɪk/',mn:'交通',ds:'traffic lights交通信号灯',cat:'u2',ic:'🚦'},
+  {word:'traffic lights',ph:'/',mn:'交通信号灯',ds:'红绿灯，交通安全',cat:'u2',ic:'🚥'},
+  {word:'fast',ph:'/fɑːst/',mn:'快',ds:'飞机飞得很快',cat:'u2',ic:'💨'},
+  {word:'ferry',ph:'/ˈferi/',mn:'轮渡',ds:'渡轮，跨海的交通工具',cat:'u2',ic:'⛴️'},
+  {word:'sled',ph:'/sled/',mn:'雪橇',ds:'在雪地上滑行',cat:'u2',ic:'🛷'},
+  {word:'half',ph:'/hɑːf/',mn:'一半',ds:'半价，一半的数量',cat:'u2',ic:'½'},
+  {word:'price',ph:'/praɪs/',mn:'价格',ds:'东西的价钱',cat:'u2',ic:'🏷️'},
+  {word:'together',ph:'/təˈɡeðə(r)/',mn:'一起',ds:'get together聚会',cat:'u2',ic:'🤝'},
+  {word:'mooncake',ph:'/ˈmuːnkeɪk/',mn:'月饼',ds:'中秋节的传统食品',cat:'u2',ic:'🥮'},
+  {word:'poem',ph:'/ˈpəʊɪm/',mn:'诗',ds:'中秋节读诗歌',cat:'u2',ic:'📝'},
+  {word:'moon',ph:'/muːn/',mn:'月亮',ds:'中秋节赏月',cat:'u2',ic:'🌕'},
+  // Unit 3
+  {word:'visit',ph:'/ˈvɪzɪt/',mn:'拜访；参观',ds:'visit a museum参观博物馆',cat:'u3',ic:'🏡'},
+  {word:'film',ph:'/fɪlm/',mn:'电影',ds:'see a film看电影',cat:'u3',ic:'🎥'},
+  {word:'trip',ph:'/trɪp/',mn:'旅行',ds:'take a trip去旅行',cat:'u3',ic:'🧳'},
+  {word:'supermarket',ph:'/ˈsjuːpəmɑːkɪt/',mn:'超市',ds:'购物的大型商场',cat:'u3',ic:'🛒'},
+  {word:'evening',ph:'/ˈiːvnɪŋ/',mn:'晚上；傍晚',ds:'this evening今晚',cat:'u3',ic:'🌆'},
+  {word:'tonight',ph:'/təˈnaɪt/',mn:'今晚',ds:'tonight我们去看电影',cat:'u3',ic:'🌙'},
+  {word:'tomorrow',ph:'/təˈmɒrəʊ/',mn:'明天',ds:'tomorrow morning明天早上',cat:'u3',ic:'📆'},
+  {word:'next week',ph:'/',mn:'下周',ds:'下个星期',cat:'u3',ic:'🗓️'},
+  {word:'dictionary',ph:'/ˈdɪkʃənri/',mn:'词典',ds:'查单词的工具书',cat:'u3',ic:'📖'},
+  {word:'comic',ph:'/ˈkɒmɪk/',mn:'滑稽的',ds:'comic book连环画册',cat:'u3',ic:'😄'},
+  {word:'postcard',ph:'/ˈpəʊstkɑːd/',mn:'明信片',ds:'旅行时寄的卡片',cat:'u3',ic:'💌'},
+  {word:'lesson',ph:'/ˈlesn/',mn:'课',ds:'一节英语课',cat:'u3',ic:'📋'},
+  {word:'space',ph:'/speɪs/',mn:'太空',ds:'宇宙的无垠空间',cat:'u3',ic:'🚀'},
+  {word:'travel',ph:'/ˈtrævl/',mn:'旅行',ds:'长途旅行，探索世界',cat:'u3',ic:'✈️'},
+  {word:'word',ph:'/wɜːd/',mn:'单词',ds:'英语单词',cat:'u3',ic:'🔤'},
+  // Unit 4
+  {word:'studies',ph:'/ˈstʌdɪz/',mn:'学习',ds:'study的第三人称单数',cat:'u4',ic:'📚'},
+  {word:'puzzle',ph:'/ˈpʌzl/',mn:'谜；拼图',ds:'动脑筋解谜',cat:'u4',ic:'🧩'},
+  {word:'hiking',ph:'/ˈhaɪkɪŋ/',mn:'远足',ds:'爬山徒步旅行',cat:'u4',ic:'🥾'},
+  {word:'pen pal',ph:'/ˈpen pæl/',mn:'笔友',ds:'通过写信认识的朋友',cat:'u4',ic:'✉️'},
+  {word:'hobby',ph:'/ˈhɒbi/',mn:'业余爱好',ds:'My hobby is reading 我的爱好是阅读',cat:'u4',ic:'🎨'},
+  {word:'idea',ph:'/aɪˈdɪə/',mn:'想法；主意',ds:'好主意！Good idea!',cat:'u4',ic:'💡'},
+  {word:'amazing',ph:'/əˈmeɪzɪŋ/',mn:'令人惊奇的',ds:'太惊人了！Amazing!',cat:'u4',ic:'🤩'},
+  {word:'shall',ph:'/ʃæl/',mn:'（征求意见）将要',ds:'Shall we...? 我们...好吗？',cat:'u4',ic:'🙋'},
+  {word:'goal',ph:'/ɡəʊl/',mn:'射门；目标',ds:'进球！score a goal',cat:'u4',ic:'⚽'},
+  {word:'join',ph:'/dʒɔɪn/',mn:'加入',ds:'join the club加入俱乐部',cat:'u4',ic:'🤜'},
+  {word:'club',ph:'/klʌb/',mn:'俱乐部',ds:'course club课程俱乐部',cat:'u4',ic:'🏆'},
+  {word:'share',ph:'/ʃeə(r)/',mn:'分享',ds:'share ideas分享想法',cat:'u4',ic:'🔗'},
+  {word:'jasmine',ph:'/ˈdʒæzmɪn/',mn:'茉莉',ds:'茉莉花，芳香的植物',cat:'u4',ic:'🌸'},
+  {word:'Canberra',ph:'/ˈkænbərə/',mn:'堪培拉',ds:'澳大利亚的首都',cat:'u4',ic:'🦘'},
+  // Unit 5
+  {word:'factory',ph:'/ˈfæktri/',mn:'工厂',ds:'生产商品的地方',cat:'u5',ic:'🏭'},
+  {word:'worker',ph:'/ˈwɜːkə(r)/',mn:'工人',ds:'在工厂工作的人',cat:'u5',ic:'👷'},
+  {word:'postman',ph:'/ˈpəʊstmən/',mn:'邮递员',ds:'送信送快递的人',cat:'u5',ic:'📬'},
+  {word:'businessman',ph:'/ˈbɪznəsmæn/',mn:'商人；企业家',ds:'做生意的人',cat:'u5',ic:'💼'},
+  {word:'police officer',ph:'/pəˈliːs ˈɒfɪsə(r)/',mn:'警察',ds:'维护社会安全的人',cat:'u5',ic:'👮'},
+  {word:'fisherman',ph:'/ˈfɪʃəmən/',mn:'渔民',ds:'以捕鱼为生的人',cat:'u5',ic:'🎣'},
+  {word:'scientist',ph:'/ˈsaɪəntɪst/',mn:'科学家',ds:'研究科学的人',cat:'u5',ic:'🔬'},
+  {word:'pilot',ph:'/ˈpaɪlət/',mn:'飞行员',ds:'驾驶飞机的人',cat:'u5',ic:'🧑‍✈️'},
+  {word:'coach',ph:'/kəʊtʃ/',mn:'教练',ds:'体育教练',cat:'u5',ic:'🏅'},
+  {word:'country',ph:'/ˈkʌntri/',mn:'国家',ds:'我们的国家',cat:'u5',ic:'🌍'},
+  {word:'head teacher',ph:'/',mn:'校长',ds:'学校的负责人',cat:'u5',ic:'👨‍🏫'},
+  {word:'sea',ph:'/siː/',mn:'大海',ds:'蔚蓝的大海',cat:'u5',ic:'🌊'},
+  {word:'stay',ph:'/steɪ/',mn:'保持；停留',ds:'stay healthy保持健康',cat:'u5',ic:'🏠'},
+  {word:'university',ph:'/ˌjuːnɪˈvɜːsəti/',mn:'大学',ds:'高等教育机构',cat:'u5',ic:'🎓'},
+  {word:'gym',ph:'/dʒɪm/',mn:'体育馆',ds:'锻炼身体的地方',cat:'u5',ic:'🏋️'},
+  {word:'reporter',ph:'/rɪˈpɔːtə(r)/',mn:'记者',ds:'采访报道新闻的人',cat:'u5',ic:'🎙️'},
+  {word:'use',ph:'/juːz/',mn:'使用',ds:'use a computer使用电脑',cat:'u5',ic:'💻'},
+  {word:'type',ph:'/taɪp/',mn:'打字',ds:'在键盘上打字',cat:'u5',ic:'⌨️'},
+  {word:'quickly',ph:'/ˈkwɪkli/',mn:'迅速地',ds:'快速地完成任务',cat:'u5',ic:'⚡'},
+  {word:'secretary',ph:'/ˈsekrətri/',mn:'秘书',ds:'协助领导工作的人',cat:'u5',ic:'📋'},
+  // Unit 6
+  {word:'angry',ph:'/ˈæŋɡri/',mn:'生气的',ds:'别生气！Don\'t be angry!',cat:'u6',ic:'😠'},
+  {word:'afraid',ph:'/əˈfreɪd/',mn:'害怕',ds:'不要怕！Don\'t be afraid!',cat:'u6',ic:'😨'},
+  {word:'sad',ph:'/sæd/',mn:'难过的',ds:'感到伤心',cat:'u6',ic:'😢'},
+  {word:'worried',ph:'/ˈwʌrɪd/',mn:'担心的',ds:'为考试担心',cat:'u6',ic:'😟'},
+  {word:'happy',ph:'/ˈhæpi/',mn:'高兴的',ds:'感到开心快乐',cat:'u6',ic:'😊'},
+  {word:'deep',ph:'/diːp/',mn:'深的',ds:'take a deep breath深呼吸',cat:'u6',ic:'🌊'},
+  {word:'breath',ph:'/breθ/',mn:'呼吸',ds:'深呼吸，放松一下',cat:'u6',ic:'💨'},
+  {word:'count',ph:'/kaʊnt/',mn:'数数',ds:'count to ten数到十',cat:'u6',ic:'🔢'},
+  {word:'chase',ph:'/tʃeɪs/',mn:'追赶',ds:'猫追老鼠',cat:'u6',ic:'🏃'},
+  {word:'mice',ph:'/maɪs/',mn:'老鼠（复数）',ds:'mouse的复数形式',cat:'u6',ic:'🐭'},
+  {word:'bad',ph:'/bæd/',mn:'坏的',ds:'feel bad感觉不好',cat:'u6',ic:'😞'},
+  {word:'hurt',ph:'/hɜːt/',mn:'（使）受伤',ds:'My leg hurts 我的腿疼',cat:'u6',ic:'🤕'},
+  {word:'ill',ph:'/ɪl/',mn:'有病；不舒服',ds:'feel ill感觉不舒服',cat:'u6',ic:'🤒'},
+  {word:'wrong',ph:'/rɒŋ/',mn:'有毛病；错误',ds:'What\'s wrong? 怎么了？',cat:'u6',ic:'❌'},
+  {word:'should',ph:'/ʃʊd/',mn:'应该',ds:'You should see a doctor 你应该看医生',cat:'u6',ic:'✅'},
+  {word:'feel',ph:'/fiːl/',mn:'觉得；感到',ds:'How do you feel? 你感觉怎样？',cat:'u6',ic:'💭'},
+  {word:'well',ph:'/wel/',mn:'健康；身体好',ds:'I\'m not feeling well 我不舒服',cat:'u6',ic:'💪'},
+  {word:'sit',ph:'/sɪt/',mn:'坐',ds:'sit on the grass坐在草地上',cat:'u6',ic:'🪑'},
+  {word:'grass',ph:'/ɡrɑːs/',mn:'草坪',ds:'绿油油的草坪',cat:'u6',ic:'🌿'},
+  {word:'hear',ph:'/hɪə(r)/',mn:'听见',ds:'听到声音',cat:'u6',ic:'👂'},
+  {word:'ant',ph:'/ænt/',mn:'蚂蚁',ds:'小小的昆虫',cat:'u6',ic:'🐜'},
+  {word:'worry',ph:'/ˈwʌri/',mn:'担心；担忧',ds:'Don\'t worry 别担心',cat:'u6',ic:'😰'},
+  {word:'stuck',ph:'/stʌk/',mn:'陷住；无法动弹',ds:'被困住了',cat:'u6',ic:'🕳️'},
+  {word:'mud',ph:'/mʌd/',mn:'泥',ds:'雨后的泥地',cat:'u6',ic:'🟤'},
+  {word:'pull',ph:'/pʊl/',mn:'拉；拽',ds:'用力拉出来',cat:'u6',ic:'💪'},
+  {word:'everyone',ph:'/ˈevrɪwʌn/',mn:'每人；大家',ds:'Everyone is happy 大家都很高兴',cat:'u6',ic:'👨‍👩‍👧‍👦'},
+  {word:'more',ph:'/mɔː(r)/',mn:'更多的',ds:'more than 超过',cat:'u6',ic:'➕'},
+  {word:'see a doctor',ph:'/',mn:'看病',ds:'生病了去看医生',cat:'u6',ic:'🏥'},
+];
+
+document.getElementById('total-sub').textContent = words.length + ' 个单词 · 点击卡片收听发音';
+
+var cur=null, _audio=null;
+
+var anims={
+  '🗺️':function(b){b.innerHTML='<div style="animation:float 2s infinite;font-size:56px">🗺️</div>';},
+  '🚌':function(b){b.innerHTML='<div style="animation:goRight 2s infinite;font-size:56px">🚌</div>';},
+  '📅':function(b){b.innerHTML='<div style="animation:pulse 1.5s infinite;font-size:56px">📅</div>';},
+  '⚽':function(b){b.innerHTML='<div style="animation:bounce 1s infinite;font-size:56px">⚽</div>';},
+  '👩‍💼':function(b){b.innerHTML='<div style="animation:wave 1.5s infinite;font-size:56px">👩‍💼</div>';},
+  '❤️':function(b){b.innerHTML='<div style="animation:pulse 1s infinite;font-size:56px">❤️</div>';},
+};
+var wordAnims={
+  'science':function(b){b.innerHTML='<div style="animation:spin 3s linear infinite;font-size:60px">🔬</div>';},
+  'museum':function(b){b.innerHTML='<div style="animation:float 2s infinite;font-size:60px">🏛️</div>';},
+  'pizza':function(b){b.innerHTML='<div style="animation:spin 2s linear infinite;font-size:60px">🍕</div>';},
+  'hospital':function(b){b.innerHTML='<div style="font-size:60px;animation:pulse 1s infinite">🏥</div>';},
+  'bus':function(b){b.innerHTML='<div style="animation:goRight 2.5s infinite;font-size:60px">🚌</div>';},
+  'plane':function(b){b.innerHTML='<div style="animation:goRight 2s infinite;font-size:60px">✈️</div>';},
+  'train':function(b){b.innerHTML='<div style="animation:goRight 1.5s infinite;font-size:60px">🚂</div>';},
+  'subway':function(b){b.innerHTML='<div style="animation:goRight 2s infinite;font-size:60px">🚇</div>';},
+  'taxi':function(b){b.innerHTML='<div style="animation:goRight 2s infinite;font-size:60px">🚕</div>';},
+  'sled':function(b){b.innerHTML='<div style="animation:goRight 2s infinite;font-size:60px">🛷</div>';},
+  'slow':function(b){b.innerHTML='<div style="animation:float 3s infinite;font-size:60px">🐌</div>';},
+  'mooncake':function(b){b.innerHTML='<div style="animation:pulse 1.5s infinite;font-size:60px">🥮</div>';},
+  'moon':function(b){b.innerHTML='<div style="animation:float 3s infinite;font-size:60px">🌕</div>';},
+  'space':function(b){b.innerHTML='<div style="animation:float 2s infinite;font-size:60px">🚀</div>';},
+  'trip':function(b){b.innerHTML='<div style="animation:bounce 1.5s infinite;font-size:60px">🧳</div>';},
+  'travel':function(b){b.innerHTML='<div style="animation:goRight 2s infinite;font-size:60px">✈️</div>';},
+  'puzzle':function(b){b.innerHTML='<div style="animation:spin 3s linear infinite;font-size:60px">🧩</div>';},
+  'hiking':function(b){b.innerHTML='<div style="animation:bounce 1s infinite;font-size:60px">🥾</div>';},
+  'amazing':function(b){b.innerHTML='<div style="animation:pulse 0.8s infinite;font-size:60px">🤩</div>';},
+  'goal':function(b){b.innerHTML='<div style="animation:goRight 1.5s infinite;font-size:60px">⚽</div>';},
+  'angry':function(b){b.innerHTML='<div style="animation:shake 0.5s infinite;font-size:60px">😠</div>';},
+  'happy':function(b){b.innerHTML='<div style="animation:bounce 1s infinite;font-size:60px">😊</div>';},
+  'sad':function(b){b.innerHTML='<div style="animation:float 2s infinite;font-size:60px">😢</div>';},
+  'hurt':function(b){b.innerHTML='<div style="animation:shake 1s infinite;font-size:60px">🤕</div>';},
+  'heart':function(b){b.innerHTML='<div style="animation:pulse 0.8s infinite;font-size:60px">❤️</div>';},
+  'chase':function(b){b.innerHTML='<span style="animation:goRight 1s infinite;font-size:40px;display:inline-block">🐱</span><span style="animation:goRight 1.2s infinite;font-size:35px;display:inline-block">🐭</span>';},
+  'pull':function(b){b.innerHTML='<div style="animation:wave 1s infinite;font-size:60px">💪</div>';},
+  'pilot':function(b){b.innerHTML='<div style="animation:float 2s infinite;font-size:60px">🧑‍✈️</div>';},
+  'scientist':function(b){b.innerHTML='<div style="animation:spin 3s linear infinite;font-size:60px">🔬</div>';},
+  'quickly':function(b){b.innerHTML='<div style="animation:goRight 0.8s infinite;font-size:60px">⚡</div>';},
+};
+
+function defaultAnim(w,ic,b){
+  var fn=wordAnims[w]||wordAnims[ic];
+  if(fn){fn(b);return;}
+  b.innerHTML='<div style="animation:float 2s infinite;font-size:64px">'+ic+'</div>';
+}
+
+function playWord(rate){
+  if(!cur)return;
+  try{
+    if(_audio){_audio.pause();_audio.src='';}
+    _audio=new Audio('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(cur.word)+'&type=1');
+    _audio.playbackRate=rate||1;
+    _audio.play().catch(function(){
+      try{
+        var u=new SpeechSynthesisUtterance(cur.word);
+        u.lang='en-US'; u.rate=rate<1?0.4:0.75; u.pitch=1.0;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }catch(e){}
+    });
+  }catch(e){}
+}
+function sayCurrent(){playWord(1);}
+function saySlow(){playWord(0.5);}
+
+function selectWord(w){
+  cur=w;
+  var cs=catStyle[w.cat];
+  var panel=document.getElementById('panel');
+  panel.style.display='block';
+  document.getElementById('d-cat').textContent=cs.label+' · '+cs.badge;
+  document.getElementById('d-cat').style.cssText='background:'+cs.B+';color:'+cs.P+';display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:8px;font-weight:600;';
+  document.getElementById('d-word').textContent=w.word;
+  document.getElementById('d-word').style.color=cs.P;
+  document.getElementById('d-phonetic').textContent=w.ph;
+  document.getElementById('d-meaning').textContent=w.mn;
+  document.getElementById('d-desc').textContent=w.ds;
+  var box=document.getElementById('anim-box');
+  box.innerHTML='';
+  defaultAnim(w.word,w.ic,box);
+  document.querySelectorAll('.word-card').forEach(function(el){
+    el.classList.remove('active');
+    el.style.borderColor='';
+  });
+  document.querySelectorAll('.word-card[data-word="'+w.word.replace(/"/g,'&quot;')+'"]').forEach(function(el){
+    el.classList.add('active');
+    el.style.borderColor=cs.P;
+  });
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+  playWord(1);
+}
+
+function makeCard(w){
+  var cs=catStyle[w.cat];
+  var el=document.createElement('div');
+  el.className='word-card';
+  el.setAttribute('data-word',w.word);
+  el.style.borderColor='#e2e8f0';
+  el.innerHTML='<span class="card-icon">'+w.ic+'</span>'
+    +'<div class="card-word">'+w.word+'</div>'
+    +'<div class="card-ph">'+w.ph+'</div>'
+    +'<div class="card-mn">'+w.mn+'</div>';
+  el.onclick=function(){selectWord(w);};
+  return el;
+}
+
+function buildTabs(){
+  var tabs=document.getElementById('tabs');
+  tabs.innerHTML='';
+  catOrder.forEach(function(cat,i){
+    var cs=catStyle[cat];
+    var btn=document.createElement('button');
+    btn.className='tab'+(i===0?' active':'');
+    btn.setAttribute('data-cat',cat);
+    btn.textContent=cs.em+' '+cs.label;
+    btn.onclick=function(){
+      document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+      btn.classList.add('active');
+      document.querySelectorAll('.word-section').forEach(function(s){
+        s.style.display=s.getAttribute('data-cat')===cat?'block':'none';
+      });
+    };
+    tabs.appendChild(btn);
+  });
+}
+
+function buildSections(){
+  var container=document.getElementById('sections');
+  container.innerHTML='';
+  catOrder.forEach(function(cat,i){
+    var cs=catStyle[cat];
+    var ws=words.filter(function(w){return w.cat===cat;});
+    var sec=document.createElement('div');
+    sec.className='word-section';
+    sec.setAttribute('data-cat',cat);
+    sec.style.display=i===0?'block':'none';
+    var hdr='<div class="section-header">'
+      +'<span style="font-size:20px">'+cs.em+'</span>'
+      +'<h2 style="color:'+cs.P+'">'+cs.label+'</h2>'
+      +'<span class="s-badge" style="background:'+cs.B+';color:'+cs.P+'">'+cs.badge+'</span>'
+      +'<span class="s-count">'+ws.length+' 个单词</span>'
+      +'</div>';
+    sec.innerHTML=hdr;
+    var grid=document.createElement('div');
+    grid.className='cards-grid';
+    ws.forEach(function(w){grid.appendChild(makeCard(w));});
+    sec.appendChild(grid);
+    container.appendChild(sec);
+  });
+}
+
+function doSearch(val){
+  var v=val.trim().toLowerCase();
+  var clear=document.getElementById('search-clear');
+  var sr=document.getElementById('search-results');
+  var tabs=document.getElementById('tabs');
+  var secs=document.getElementById('sections');
+  if(!v){
+    clear.style.display='none';
+    sr.style.display='none';
+    tabs.style.display='flex';
+    secs.style.display='block';
+    return;
+  }
+  clear.style.display='block';
+  sr.style.display='block';
+  tabs.style.display='none';
+  secs.style.display='none';
+  var res=words.filter(function(w){
+    return w.word.toLowerCase().indexOf(v)>=0||w.mn.indexOf(val.trim())>=0||w.ds.indexOf(val.trim())>=0;
+  });
+  var grid=document.getElementById('search-grid');
+  grid.innerHTML='';
+  if(!res.length){
+    grid.innerHTML='<div class="search-empty">没有找到"'+val+'"相关的单词</div>';
+    return;
+  }
+  res.forEach(function(w){grid.appendChild(makeCard(w));});
+}
+
+function clearSearch(){
+  var inp=document.getElementById('search-input');
+  inp.value='';
+  doSearch('');
+  inp.focus();
+}
+
+buildTabs();
+buildSections();
+</script>
+</body>
+</html>
